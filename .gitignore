@@ -1,0 +1,19 @@
+# Large files
+oman 18-06-26/oman/static/files/property.kml
+
+# Database
+oman 18-06-26/oman/db.sqlite3
+
+# Python bytecode
+**/__pycache__/
+**/*.pyc
+
+# Local settings
+**/local_settings.py
+
+# Logs
+**/logs/*.log
+*.log
+
+# Media
+oman 18-06-26/oman/media/

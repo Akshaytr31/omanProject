@@ -1,0 +1,305 @@
+{% load static %}
+{% load automobile_filters %}
+
+        {% include 'header.html' %}      
+          
+    
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+ <style>
+/* ===============================
+   RESET LINKS
+================================ */
+a,
+a:hover,
+a:focus,
+a:active {
+  text-decoration: none !important;
+  color: inherit;
+}
+
+/* ===============================
+   GENERAL LAYOUT
+================================ */
+.container {
+  max-width: 940px;
+  margin: 60px auto;
+  padding: 20px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 42px;
+}
+
+.header h1 {
+  font-size: 2.7rem;
+  font-weight: 800;
+  background: linear-gradient(45deg, #F9AD1F, #EB362D);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ===============================
+   CATEGORY GRID
+================================ */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 26px;
+}
+
+/* ===============================
+   CATEGORY CARD
+================================ */
+.category-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-radius: 18px;
+  padding: 32px 22px;
+  cursor: pointer;
+
+  border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  transition: all 0.35s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-10px) scale(1.03);
+ 
+ 
+}
+
+.category-card:active {
+  transform: scale(0.97);
+}
+
+/* ===============================
+   ICON GRADIENT
+================================ */
+.category-card i,
+.job-option i {
+  font-size: 3.2rem;
+  margin-bottom: 16px;
+  background: linear-gradient(45deg, #F9AD1F, #EB362D);
+  background-size: 300% 300%;
+  animation: gradientMove 4s ease infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===============================
+   TEXT
+================================ */
+.category-card h3,
+.job-option h3 {
+  font-size: 1.22rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.job-option h3 {
+  margin-top: 6px;
+  text-align: center;
+}
+
+
+/* ===============================
+   JOBS WRAPPER
+================================ */
+.jobs-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ===============================
+   JOB OPTIONS WRAPPER
+================================ */
+.job-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+
+  transition: all 0.45s ease;
+}
+
+.job-options.show {
+  max-height: 300px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ===============================
+   JOB OPTION (FULL BUTTON)
+================================ */
+.job-option {
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+
+  transition: all 0.35s ease;
+}
+
+.job-option a {
+ display: flex;
+  flex-direction: column;
+  align-items: center;      /* horizontal center */
+  justify-content: center; /* vertical center */
+  text-align: center;
+
+  padding: 34px 20px;
+  width: 100%;
+  height: 100%;
+}
+
+.job-option:hover {
+  background: linear-gradient(45deg, #F9AD1F, #EB362D);
+  transform: translateY(-6px) scale(1.05);
+  
+}
+
+.job-option:hover h3 {
+  color: #fff;
+}
+
+.job-option:hover i {
+  -webkit-text-fill-color: #fff;
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+@media (max-width: 576px) {
+  .header h1 {
+    font-size: 2rem;
+  }
+
+  .job-options {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>PICK A CATEGORY</h1>
+  </div>
+
+  <div class="category-grid">
+
+    <a href="{% url 'listingsub1' %}">
+      <div class="category-card">
+        <i class="bi bi-car-front"></i>
+        <h3>Motors</h3>
+      </div>
+    </a>
+
+    <a href="{% url 'listingsub' %}">
+      <div class="category-card">
+        <i class="bi bi-house"></i>
+        <h3>Real Estate</h3>
+      </div>
+    </a>
+
+    <a href="{% url 'listingmobile' %}">
+      <div class="category-card">
+        <i class="bi bi-laptop"></i>
+        <h3>Mobiles & Tablets</h3>
+      </div>
+    </a>
+
+    <!-- JOBS -->
+    <div class="jobs-wrapper">
+      <div class="category-card" id="jobs-card" onclick="toggleJobs()">
+        <i class="bi bi-briefcase"></i>
+        <h3>Jobs</h3>
+      </div>
+
+      <div class="job-options" id="job-options">
+
+        <div class="job-option">
+          <a href="{% url 'jobcategories' %}">
+            <i class="bi bi-person-badge"></i>
+            <h3>Job Seeker</h3>
+          </a>
+        </div>
+
+        <div class="job-option">
+          {% if user.companies.exists %}
+            <a href="{% url 'company_dashboard' user.id user.companies.first.pk %}">
+              <i class="bi bi-building"></i>
+              <h3>We are Hiring</h3>
+            </a>
+          {% else %}
+            <a href="{% url 'we_are_hiring' %}">
+              <i class="bi bi-megaphone"></i>
+              <h3>We are Hiring</h3>
+            </a>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+    <a href="{% url 'listingclassified' %}">
+      <div class="category-card">
+        <i class="bi bi-cart"></i>
+        <h3>Other Categories</h3>
+      </div>
+    </a>
+
+    <a href="{% url 'listingcommunity' %}">
+      <div class="category-card">
+        <i class="bi bi-hammer"></i>
+        <h3>Services</h3>
+      </div>
+    </a>
+
+    <a href="{% url 'register_driving_training' %}">
+      <div class="category-card">
+        <i class="bi bi-car-front-fill"></i>
+        <h3>Driving Training</h3>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<script>
+function toggleJobs() {
+  const jobOptions = document.getElementById('job-options');
+  const jobsCard = document.getElementById('jobs-card');
+
+  jobOptions.classList.toggle('show');
+  jobsCard.style.display = jobOptions.classList.contains('show') ? 'none' : 'flex';
+}
+</script>
+
+
+{% include 'footer.html' %}

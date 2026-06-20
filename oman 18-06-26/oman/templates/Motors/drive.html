@@ -1,0 +1,1133 @@
+{% load static %}
+{% include 'header.html' %}
+{% load dict_filters %}
+{% load year_tags %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyABBUguQag71PdtznQPtePBzovoFsVeuHk&callback=initMap&libraries=places,geometry" async defer></script>
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(60deg, #F9AD1F, #EB362D);
+        --primary-color: #F9AD1F;
+        --secondary-color: #EB362D;
+        --dark-text: #333;
+        --light-bg: #f8f9fa;
+        --border-radius: 12px;
+        --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+    }
+
+    /* Searchable selects */
+    .choices.is-focused .choices__inner,
+    .choices.is-open .choices__inner {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(249, 173, 31, 0.25);
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+
+    .choices__inner, .choices.is-focused {
+        border-radius: 8px !important;
+    }
+
+    /* Remove number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+
+    /* Hide latitude/longitude fields but keep them functional */
+        .hidden-coord {
+        display: none;
+    }
+
+    .text-primary {
+        color: var(--primary-color) !important;
+    }
+
+    .bg-primary {
+        background-color: var(--primary-color) !important;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .form-check-input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(249, 173, 31, 0.35);
+    }
+
+    .form-check-input:hover {
+        cursor: pointer;
+    }
+
+    body {
+        background-color: var(--light-bg);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--dark-text);
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Header Styling */
+    .header {
+        text-align: center;
+        margin: 30px 0;
+        padding: 20px;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+
+    .header h1 {
+        font-size: 2.5rem;
+        margin: 0;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        letter-spacing: 1px;
+        font-weight: 700;
+    }
+
+    .header h3 {
+        color: #555;
+        font-weight: 500;
+        margin-top: 10px;
+    }
+
+    /* Form Container */
+    .form-container {
+        max-width: 1000px;
+        margin: 0 auto 50px;
+    }
+
+    /* SINGLE CARD STYLING - All sections inside one card */
+    .single-form-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        overflow: hidden;
+    }
+
+    .single-form-card .card-body {
+        padding: 0;
+    }
+
+    /* Section dividers inside the single card */
+    .form-section {
+        padding: 20px 24px;
+        border-bottom: 1px solid #eaeaea;
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+    }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary-color);
+        display: inline-block;
+    }
+
+    .section-icon {
+        margin-right: 10px;
+        color: var(--primary-color);
+    }
+
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #555;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        padding: 12px 15px;
+        background-color: #f9f9f9;
+        border: 1px solid #ddd;
+        transition: var(--transition);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(249, 173, 31, 0.25);
+    }
+
+    /* Button Styling */
+    .btn-primary {
+        background: var(--primary-gradient);
+        border: none;
+        border-radius: 8px;
+        padding: 14px 30px;
+        font-weight: 600;
+        transition: var(--transition);
+        color: white;
+        width: 100%;
+        font-size: 1.1rem;
+        margin-top: 20px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        color: white;
+    }
+
+    /* Map Container */
+    .map-container {
+        height: 300px;
+        width: 100%;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+    }
+
+    /* Media Upload Styling - Only Images */
+    .add-box {
+        width: 120px;
+        height: 120px;
+        border: 2px dashed #adb5bd;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .add-box:hover {
+        border-color: var(--primary-color);
+        background-color: #f8f9ff;
+    }
+
+    .preview-item {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        cursor: move;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .preview-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .preview-item.dragging {
+        opacity: 0.5;
+        transform: scale(0.95);
+    }
+
+    .preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .remove-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 24px;
+        height: 24px;
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.2s;
+        z-index: 10;
+        border: none;
+    }
+
+    .preview-item:hover .remove-btn {
+        opacity: 1;
+    }
+
+    .main-image-badge {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        background: var(--primary-gradient);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: bold;
+        z-index: 5;
+    }
+
+    .preview-item.main-image {
+        border: 2px solid var(--primary-color);
+    }
+
+    .upload-progress-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .upload-progress-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        z-index: 15;
+        font-size: 12px;
+    }
+
+    .upload-progress-bar {
+        width: 80%;
+        height: 4px;
+        background: rgba(255,255,255,0.3);
+        border-radius: 2px;
+        margin: 8px 0;
+        overflow: hidden;
+    }
+
+    .upload-progress-fill {
+        height: 100%;
+        background: var(--primary-color);
+        width: 0%;
+        transition: width 0.3s;
+    }
+
+    /* Validation styles */
+    .is-invalid {
+        border-color: #dc3545 !important;
+    }
+
+    .is-invalid:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+    }
+
+    .invalid-feedback {
+        display: none;
+        font-size: 0.875rem;
+        color: #dc3545;
+        margin-top: 5px;
+    }
+
+    .is-invalid ~ .invalid-feedback,
+    .was-validated .is-invalid ~ .invalid-feedback {
+        display: block;
+    }
+
+    .choices.is-invalid .choices__inner {
+        border-color: #dc3545 !important;
+    }
+
+    /* Auto-expand textarea */
+    .auto-expand {
+        resize: none;
+        overflow: hidden;
+        transition: height 0.15s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .header h1 {
+            font-size: 2rem;
+        }
+        
+        .form-section {
+            padding: 16px;
+        }
+        
+        .map-container {
+            height: 250px;
+        }
+        
+        .preview-item, .add-box {
+            width: 100px;
+            height: 100px;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-car"></i>  Driving Training</h1>
+        <h3>Provide your driving training details below</h3>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" enctype="multipart/form-data" id="drivingTrainingForm" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="product_type" value="driving_training">
+            <input type="hidden" id="training-image-order" name="image_order" value="">
+
+            <!-- SINGLE UNIFIED CARD -->
+            <div class="single-form-card">
+                <div class="card-body">
+
+                    <!-- Section 1: Trainer Information -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-user section-icon"></i> Trainer Information
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Trainer Name <span class="text-danger">*</span></label>
+                                <input type="text" name="trainer_name" class="form-control" 
+                                    placeholder="Enter trainer name" required>
+                                <div class="invalid-feedback">Please enter trainer name.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                                <input type="text" name="title" class="form-control" 
+                                    placeholder="e.g. Professional Driving Instructor" required>
+                                <div class="invalid-feedback">Please enter a title.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Gender <span class="text-danger">*</span></label>
+                                <div class="dropdown-wrapper">
+                                    <select name="trainer_gender" class="form-select searchable" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select gender.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Language Spoken <span class="text-danger">*</span></label>
+                                <input type="text" name="language" class="form-control" 
+                                    placeholder="e.g. English, Arabic" required>
+                                <div class="invalid-feedback">Please enter languages spoken.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Vehicle & Training Details -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-car-side section-icon"></i> Vehicle & Training Details
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Transmission Type <span class="text-danger">*</span></label>
+                                <div class="dropdown-wrapper">
+                                    <select name="transmission" class="form-select searchable" required>
+                                        <option value="">Select Transmission</option>
+                                        <option value="Automatic">Automatic</option>
+                                        <option value="Manual">Manual</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select transmission type.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Vehicle Type <span class="text-danger">*</span></label>
+                                <div class="dropdown-wrapper">
+                                    <select name="body_type" class="form-select searchable" required>
+                                        <option value="">Select Vehicle Type</option>
+                                        <option value="Sedan">Sedan</option>
+                                        <option value="Hatchback">Hatchback</option>
+                                        <option value="Small Truck">Small Truck</option>
+                                        <option value="Large Truck">Large Truck</option>
+                                        <option value="Motorcycle">Motorcycle</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select vehicle type.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Model Year <span class="text-danger">*</span></label>
+                                <input type="number" name="model_year" class="form-control" 
+                                    placeholder="e.g. 2023" min="1990" max="2026" required>
+                                <div class="invalid-feedback">Please enter valid model year.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Price (OMR) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">OMR</span>
+                                    <input type="number" step="0.01" name="price" class="form-control" 
+                                        placeholder="e.g. 50.00" min="0" required>
+                                </div>
+                                <div class="invalid-feedback">Please enter a valid price.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Payment Method <span class="text-danger">*</span></label>
+                                <div class="dropdown-wrapper">
+                                    <select name="payment_method" class="form-select searchable" required>
+                                        <option value="">Select Payment Method</option>
+                                        <option value="cash">Cash</option>
+                                        <option value="installments">Installments</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select payment method.</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+                                <textarea name="description" class="form-control auto-expand" rows="4" required
+                                    placeholder="Describe your training program, what students will learn, duration, etc..."></textarea>
+                                <div class="invalid-feedback">Please enter a description.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: About Instructor -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-id-card section-icon"></i> About Instructor
+                        </div>
+                        <textarea name="about_instructor" class="form-control auto-expand" rows="4" required
+                            placeholder="Write a brief about the instructor - experience, certifications, teaching style..."></textarea>
+                        <div class="invalid-feedback">Please provide information about the instructor.</div>
+                    </div>
+
+                    <!-- Section 4: Location Details -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-map-marker-alt section-icon"></i> Location Details
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label fw-semibold">City <span class="text-danger">*</span></label>
+                                <div class="dropdown-wrapper">
+                                    <select name="city" id="citySelectTraining" class="form-select searchable" required>
+                                        <option value="">Select City</option>
+                                        {% for city in cities %}
+                                            <option value="{{ city.id }}" data-lat="{{ city.latitude }}" data-lng="{{ city.longitude }}">
+                                                {{ city.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="invalid-feedback">Please select a city.</div>
+                                </div>
+                            </div>
+                            <!-- Hidden latitude/longitude fields - kept but hidden -->
+                            <input type="hidden" name="latitude" id="trainingLatitudeInput" value="" required>
+                            <input type="hidden" name="longitude" id="trainingLongitudeInput" value="" required>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label fw-semibold">Select Location on Map</label>
+                            <div id="map-training" class="map-container" style="height: 300px; background-color: #f8f9fa;">
+                                <div class="text-muted text-center pt-5">Map will appear here</div>
+                            </div>
+                            <small class="text-muted">Click on the map inside the circle to set exact training location</small>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Media Uploads - Images Only (No Videos) -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-images section-icon"></i> Media Uploads
+                        </div>
+                        <!-- Images Only -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Images <span class="text-danger">*</span></label>
+                            <p class="text-muted small mb-2">Upload at least 1 image. Drag images to reorder. First image will be the cover.</p>
+                            
+                            <div id="trainingImagesPreview" class="d-flex gap-3 flex-wrap">
+                                <div class="add-box d-flex justify-content-center align-items-center"
+                                     onclick="event.preventDefault();event.stopPropagation();addTrainingImage();">
+                                    <i class="fas fa-plus fa-lg text-muted"></i>
+                                </div>
+                            </div>
+                            <div id="trainingImagesInputs"></div>
+                            <div class="invalid-feedback" id="trainingImageError">Please upload at least one image.</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-paper-plane me-2"></i> Submit Registration
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+
+<script>
+    /* =========================================================
+   GLOBAL STATE FOR DRIVING TRAINING
+========================================================= */
+let trainingImages = [];
+let draggingTrainingItem = null;
+let trainingChoicesInstances = {};
+let trainingMapInstance = null;
+let trainingCityCircle = null;        // only circle, no city marker
+let trainingLocationMarker = null;
+
+/* =========================================================
+   HELPER: CONSTRAIN POINT TO CIRCLE (snap to edge if outside)
+========================================================= */
+function constrainToCircle(latLng, center, radiusMeters) {
+    if (!google.maps.geometry || !google.maps.geometry.spherical) return latLng;
+    const distance = google.maps.geometry.spherical.computeDistanceBetween(center, latLng);
+    if (distance <= radiusMeters) return latLng;
+    const heading = google.maps.geometry.spherical.computeHeading(center, latLng);
+    return google.maps.geometry.spherical.computeOffset(center, radiusMeters, heading);
+}
+
+/* =========================================================
+   GOOGLE MAPS INITIALIZATION
+========================================================= */
+function initializeTrainingMap() {
+    const citySelect = document.getElementById('citySelectTraining');
+    const latInput = document.getElementById('trainingLatitudeInput');
+    const lngInput = document.getElementById('trainingLongitudeInput');
+    
+    const defaultCenter = { lat: 23.6145, lng: 58.5453 };
+    
+    trainingMapInstance = new google.maps.Map(document.getElementById('map-training'), {
+        zoom: 7,
+        center: defaultCenter,
+        mapTypeId: google.maps.MapTypeId.ROADMAP,
+        mapTypeControl: true,
+        streetViewControl: false,
+        fullscreenControl: true,
+        zoomControl: true,
+        clickableIcons: false
+    });
+    
+    // Handle city selection
+    citySelect.addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        const lat = parseFloat(selectedOption.getAttribute('data-lat'));
+        const lng = parseFloat(selectedOption.getAttribute('data-lng'));
+        
+        if (!isNaN(lat) && !isNaN(lng)) {
+            const location = { lat: lat, lng: lng };
+            
+            trainingMapInstance.setCenter(location);
+            trainingMapInstance.setZoom(12);
+            
+            // Remove previous circle and location marker
+            if (trainingCityCircle) trainingCityCircle.setMap(null);
+            if (trainingLocationMarker) trainingLocationMarker.setMap(null);
+            
+            // Add 3km radius circle (non‑interactive)
+            trainingCityCircle = new google.maps.Circle({
+                strokeColor: '#FF9800',
+                strokeOpacity: 0.8,
+                strokeWeight: 2,
+                fillColor: '#FF5722',
+                fillOpacity: 0.1,
+                map: trainingMapInstance,
+                center: location,
+                radius: 3000,
+                clickable: false,
+                zIndex: -1
+            });
+            
+            // Create draggable red marker at city center
+            trainingLocationMarker = new google.maps.Marker({
+                position: location,
+                map: trainingMapInstance,
+                title: 'Training Location',
+                icon: {
+                    url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+                    scaledSize: new google.maps.Size(40, 40)
+                },
+                draggable: true,
+                animation: google.maps.Animation.DROP
+            });
+            
+            // Drag end: enforce staying inside circle (silent)
+            trainingLocationMarker.addListener('dragend', function() {
+                const currentPos = trainingLocationMarker.getPosition();
+                const centerPos = trainingCityCircle.getCenter();
+                const constrainedPos = constrainToCircle(currentPos, centerPos, 3000);
+                if (!constrainedPos.equals(currentPos)) {
+                    trainingLocationMarker.setPosition(constrainedPos);
+                }
+                latInput.value = constrainedPos.lat().toFixed(6);
+                lngInput.value = constrainedPos.lng().toFixed(6);
+                // Clear any validation errors
+                latInput.classList.remove('is-invalid');
+                lngInput.classList.remove('is-invalid');
+            });
+            
+            // Set hidden latitude/longitude to city center initially
+            latInput.value = lat.toFixed(6);
+            lngInput.value = lng.toFixed(6);
+            latInput.classList.remove('is-invalid');
+            lngInput.classList.remove('is-invalid');
+        }
+    });
+    
+    // Handle map clicks: place marker inside circle (snap to edge if outside)
+    trainingMapInstance.addListener('click', function(event) {
+        if (!trainingCityCircle) return; // No city selected yet
+        const clickedLocation = event.latLng;
+        const center = trainingCityCircle.getCenter();
+        const finalPos = constrainToCircle(clickedLocation, center, 3000);
+        
+        if (trainingLocationMarker) {
+            trainingLocationMarker.setPosition(finalPos);
+        } else {
+            trainingLocationMarker = new google.maps.Marker({
+                position: finalPos,
+                map: trainingMapInstance,
+                title: 'Training Location',
+                icon: {
+                    url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+                    scaledSize: new google.maps.Size(40, 40)
+                },
+                draggable: true,
+                animation: google.maps.Animation.DROP
+            });
+            // Attach dragend listener for newly created marker
+            trainingLocationMarker.addListener('dragend', function() {
+                const currentPos = trainingLocationMarker.getPosition();
+                const centerPos = trainingCityCircle.getCenter();
+                const constrainedPos = constrainToCircle(currentPos, centerPos, 3000);
+                if (!constrainedPos.equals(currentPos)) {
+                    trainingLocationMarker.setPosition(constrainedPos);
+                }
+                latInput.value = constrainedPos.lat().toFixed(6);
+                lngInput.value = constrainedPos.lng().toFixed(6);
+                latInput.classList.remove('is-invalid');
+                lngInput.classList.remove('is-invalid');
+            });
+        }
+        
+        latInput.value = finalPos.lat().toFixed(6);
+        lngInput.value = finalPos.lng().toFixed(6);
+        latInput.classList.remove('is-invalid');
+        lngInput.classList.remove('is-invalid');
+    });
+}
+
+/* =========================================================
+   INIT SEARCHABLE DROPDOWNS
+========================================================= */
+function initTrainingDropdowns() {
+    const searchableSelects = document.querySelectorAll("#drivingTrainingForm select.searchable");
+
+    searchableSelects.forEach(select => {
+        const choices = new Choices(select, {
+            searchEnabled: true,
+            itemSelectText: "",
+            shouldSort: false,
+            allowHTML: false,
+            placeholder: true,
+            searchPlaceholderValue: "Search...",
+            noResultsText: "No results found",
+            noChoicesText: "No options available",
+            classNames: {
+                containerOuter: 'choices'
+            }
+        });
+
+        trainingChoicesInstances[select.name] = choices;
+
+        select.addEventListener('change', function() {
+            clearTrainingFieldValidation(this);
+        });
+    });
+}
+
+/* =========================================================
+   FIELD VALIDATION HELPERS
+========================================================= */
+function clearTrainingFieldValidation(field) {
+    field.classList.remove('is-invalid');
+    
+    if (field.closest('.dropdown-wrapper')) {
+        const container = field.closest('.choices');
+        if (container) {
+            container.classList.remove('is-invalid');
+        }
+        const feedback = field.closest('.dropdown-wrapper').querySelector('.invalid-feedback');
+        if (feedback) feedback.style.display = 'none';
+    }
+}
+
+function validateTrainingDropdowns() {
+    let isValid = true;
+    let firstInvalidDropdown = null;
+    
+    document.querySelectorAll("#drivingTrainingForm select[required]").forEach(select => {
+        const choicesContainer = select.closest('.choices');
+        const feedback = select.closest('.dropdown-wrapper')?.querySelector('.invalid-feedback');
+        
+        if (!select.value || select.value === '') {
+            isValid = false;
+            if (choicesContainer) choicesContainer.classList.add('is-invalid');
+            if (feedback) feedback.style.display = 'block';
+            if (!firstInvalidDropdown) firstInvalidDropdown = choicesContainer || select;
+        } else {
+            if (choicesContainer) choicesContainer.classList.remove('is-invalid');
+            if (feedback) feedback.style.display = 'none';
+        }
+    });
+    
+    return { isValid, firstInvalidDropdown };
+}
+
+function validateTrainingRegularInputs() {
+    let isValid = true;
+    let firstInvalidInput = null;
+    
+    const regularInputs = Array.from(document.querySelectorAll('#drivingTrainingForm input, #drivingTrainingForm textarea')).filter(el => 
+        !el.closest('.dropdown-wrapper') && el.hasAttribute('required') && el.name !== 'latitude' && el.name !== 'longitude'
+    );
+    
+    regularInputs.forEach(input => {
+        if (!input.checkValidity() || (input.value && input.value.trim() === '')) {
+            isValid = false;
+            input.classList.add('is-invalid');
+            if (!firstInvalidInput) firstInvalidInput = input;
+        } else {
+            input.classList.remove('is-invalid');
+        }
+    });
+    
+    // Validate hidden lat/lng (they are required but hidden)
+    const latInput = document.getElementById('trainingLatitudeInput');
+    const lngInput = document.getElementById('trainingLongitudeInput');
+    
+    if (!latInput.value || latInput.value === '' || !lngInput.value || lngInput.value === '') {
+        isValid = false;
+        // Scroll to map section to show user where to select location
+        const mapSection = document.querySelector('.form-section:has(#map-training)');
+        if (mapSection && !firstInvalidInput) firstInvalidInput = mapSection;
+    } else {
+        if (latInput) latInput.classList.remove('is-invalid');
+        if (lngInput) lngInput.classList.remove('is-invalid');
+    }
+    
+    return { isValid, firstInvalidInput };
+}
+
+function validateTrainingImages() {
+    if (trainingImages.length === 0) {
+        const imageError = document.getElementById('trainingImageError');
+        imageError.style.display = 'block';
+        return { isValid: false, element: document.getElementById('trainingImagesPreview') };
+    }
+    
+    document.getElementById('trainingImageError').style.display = 'none';
+    return { isValid: true, element: null };
+}
+
+/* =========================================================
+   IMAGE FUNCTIONS
+========================================================= */
+function addTrainingImage() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.multiple = true;
+    input.style.display = "none";
+
+    input.onchange = () => {
+        [...input.files].forEach(file => {
+            simulateTrainingUpload(file);
+        });
+        document.getElementById('trainingImageError').style.display = 'none';
+    };
+
+    document.getElementById("trainingImagesInputs").appendChild(input);
+    input.click();
+}
+
+function simulateTrainingUpload(file) {
+    const id = "training_image_" + crypto.randomUUID();
+    const reader = new FileReader();
+
+    const item = document.createElement("div");
+    item.className = "preview-item uploading";
+    item.draggable = true;
+    item.dataset.id = id;
+    
+    item.innerHTML = `
+        <div class="upload-progress-container">
+            <div class="upload-progress-overlay">
+                <div>Uploading...</div>
+                <div class="upload-progress-bar">
+                    <div class="upload-progress-fill" id="progress-${id}"></div>
+                </div>
+                <div class="upload-progress-text" id="progress-text-${id}">0%</div>
+            </div>
+            <img src="" alt="Preview">
+        </div>
+        <button type="button" class="remove-btn">&times;</button>
+    `;
+
+    const container = document.getElementById("trainingImagesPreview");
+    container.insertBefore(item, container.querySelector(".add-box"));
+
+    let progress = 0;
+    const progressInterval = setInterval(() => {
+        progress += 10 + Math.random() * 20;
+        if (progress > 100) progress = 100;
+        
+        const progressBar = document.getElementById(`progress-${id}`);
+        const progressText = document.getElementById(`progress-text-${id}`);
+        
+        if (progressBar) progressBar.style.width = progress + '%';
+        if (progressText) progressText.textContent = Math.round(progress) + '%';
+        
+        if (progress >= 100) {
+            clearInterval(progressInterval);
+            setTimeout(() => {
+                item.classList.remove('uploading');
+                const overlay = item.querySelector('.upload-progress-overlay');
+                if (overlay) overlay.style.display = 'none';
+                processTrainingImageFile(file, id, item);
+            }, 500);
+        }
+    }, 100);
+}
+
+function processTrainingImageFile(file, id, item) {
+    const reader = new FileReader();
+    
+    reader.onload = e => {
+        const img = item.querySelector('img');
+        if (img) img.src = e.target.result;
+        
+        item.addEventListener("dragstart", handleTrainingDragStart);
+        item.addEventListener("dragend", handleTrainingDragEnd);
+        item.addEventListener("dragover", handleTrainingDragOver);
+
+        item.querySelector(".remove-btn").addEventListener("click", ev => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            trainingImages = trainingImages.filter(img => img.id !== id);
+            item.remove();
+            updateTrainingImageOrder();
+            if (trainingImages.length > 0) {
+                document.getElementById('trainingImageError').style.display = 'none';
+            }
+        });
+
+        trainingImages.push({ id, file, element: item });
+        updateTrainingImageOrder();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+function handleTrainingDragStart(e) {
+    draggingTrainingItem = this;
+    this.classList.add("dragging");
+}
+
+function handleTrainingDragEnd() {
+    this.classList.remove("dragging");
+    draggingTrainingItem = null;
+    updateTrainingImageOrder();
+}
+
+function handleTrainingDragOver(e) {
+    e.preventDefault();
+    const container = document.getElementById("trainingImagesPreview");
+    const addBox = container.querySelector(".add-box");
+    const items = [...container.querySelectorAll(".preview-item:not(.dragging)")];
+    
+    let nextItem = items.find(item => {
+        const rect = item.getBoundingClientRect();
+        return e.clientX <= rect.left + rect.width / 2;
+    });
+
+    if (nextItem) {
+        container.insertBefore(draggingTrainingItem, nextItem);
+    } else {
+        container.insertBefore(draggingTrainingItem, addBox);
+    }
+}
+
+function updateTrainingImageOrder() {
+    const container = document.getElementById("trainingImagesPreview");
+    const items = [...container.querySelectorAll(".preview-item")];
+    
+    const orderedIds = items.map(item => item.dataset.id);
+    trainingImages.sort((a, b) => {
+        return orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id);
+    });
+
+    items.forEach((item, index) => {
+        const existingBadge = item.querySelector(".main-image-badge");
+        if (existingBadge) existingBadge.remove();
+        
+        item.classList.remove("main-image");
+        
+        if (index === 0) {
+            const badge = document.createElement("div");
+            badge.className = "main-image-badge";
+            badge.textContent = "Main";
+            item.appendChild(badge);
+            item.classList.add("main-image");
+        }
+    });
+}
+
+/* =========================================================
+   FORM SUBMIT + VALIDATION
+========================================================= */
+document.getElementById("drivingTrainingForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const form = this;
+    let firstInvalidElement = null;
+    let allValid = true;
+
+    // Validate dropdowns
+    const dropdownValidation = validateTrainingDropdowns();
+    if (!dropdownValidation.isValid) {
+        allValid = false;
+        firstInvalidElement = dropdownValidation.firstInvalidDropdown;
+    }
+
+    // Validate regular inputs
+    const inputValidation = validateTrainingRegularInputs();
+    if (!inputValidation.isValid) {
+        allValid = false;
+        if (!firstInvalidElement) firstInvalidElement = inputValidation.firstInvalidInput;
+    }
+
+    // Validate images
+    const imageValidation = validateTrainingImages();
+    if (!imageValidation.isValid) {
+        allValid = false;
+        if (!firstInvalidElement) firstInvalidElement = imageValidation.element;
+    }
+
+    // If validation failed, scroll to first error
+    if (!allValid) {
+        if (firstInvalidElement) {
+            firstInvalidElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+            // If no specific element but lat/lng missing, scroll to map
+            const mapSection = document.querySelector('.form-section:has(#map-training)');
+            if (mapSection) mapSection.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+    }
+
+    // Rebuild image input
+    document.querySelectorAll("#drivingTrainingForm input[name='images']").forEach(i => i.remove());
+    const imgDT = new DataTransfer();
+    trainingImages.forEach(i => imgDT.items.add(i.file));
+    const imgInput = document.createElement("input");
+    imgInput.type = "file";
+    imgInput.name = "images";
+    imgInput.multiple = true;
+    imgInput.files = imgDT.files;
+    form.appendChild(imgInput);
+
+    // Update image order field
+    const items = [...document.querySelectorAll("#trainingImagesPreview .preview-item")];
+    const orderIds = items.map(i => i.dataset.id);
+    document.getElementById('training-image-order').value = orderIds.join(',');
+
+    // Submit
+    form.submit();
+});
+
+/* =========================================================
+   AUTO-EXPAND TEXTAREA
+========================================================= */
+document.addEventListener('input', function(e) {
+    if (e.target.classList.contains('auto-expand')) {
+        e.target.style.height = 'auto';
+        e.target.style.height = (e.target.scrollHeight) + 'px';
+    }
+});
+
+/* =========================================================
+   CLEAR VALIDATION ON INPUT
+========================================================= */
+document.getElementById("drivingTrainingForm").querySelectorAll('input, textarea, select').forEach(field => {
+    field.addEventListener('input', function() {
+        this.classList.remove('is-invalid');
+        if (this.closest('.choices')) {
+            this.closest('.choices').classList.remove('is-invalid');
+        }
+    });
+    
+    field.addEventListener('change', function() {
+        this.classList.remove('is-invalid');
+        if (this.closest('.choices')) {
+            this.closest('.choices').classList.remove('is-invalid');
+        }
+    });
+});
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+document.addEventListener('DOMContentLoaded', function() {
+    initTrainingDropdowns();
+    
+    // Initialize map when Google Maps is ready (with geometry library)
+    if (typeof google !== 'undefined' && google.maps && google.maps.geometry) {
+        initializeTrainingMap();
+    } else {
+        const checkInterval = setInterval(function() {
+            if (typeof google !== 'undefined' && google.maps && google.maps.geometry) {
+                clearInterval(checkInterval);
+                initializeTrainingMap();
+            }
+        }, 100);
+    }
+});
+    </script>
+<script>
+    document.querySelectorAll('.nav-item.dropdown > a.nav-link[href]').forEach(function(link) {
+    // Remove data-bs-toggle attribute
+    link.removeAttribute('data-bs-toggle');
+    
+    // Add click handler to open dropdown on hover instead
+    link.parentElement.addEventListener('mouseenter', function() {
+        let dropdown = this.querySelector('.dropdown-menu');
+        if (dropdown) {
+            dropdown.classList.add('show');
+        }
+    });
+    
+    link.parentElement.addEventListener('mouseleave', function() {
+        let dropdown = this.querySelector('.dropdown-menu');
+        if (dropdown) {
+            dropdown.classList.remove('show');
+        }
+    });
+});</script>
